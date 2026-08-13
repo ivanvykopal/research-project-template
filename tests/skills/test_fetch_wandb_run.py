@@ -27,7 +27,9 @@ def test_resolve_run_by_latest_matching_branch(baked_project, mocker):
     entry = {"wandb": {"project": "proj", "run_id": None}, "branch": "exp/12-baseline-lr"}
     run = resolve_run(entry, entity="ent")
     assert run.id == "abc123"
-    fake_api.return_value.runs.assert_called_once()
+    fake_api.return_value.runs.assert_called_once_with(
+        "ent/proj", filters={"config.branch": "exp/12-baseline-lr"}
+    )
 
 
 def test_summarize_extracts_expected_fields():
