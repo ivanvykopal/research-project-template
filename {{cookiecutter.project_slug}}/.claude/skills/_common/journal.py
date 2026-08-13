@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from typing import Optional
 
 from _common import registry
 
@@ -45,24 +46,70 @@ def set_status_line(repo_root: Path, slug: str, status: str) -> None:
     _update_index_status(repo_root, slug, status)
 
 
+_ROW_PATTERN = re.compile(
+    r"^\|(?P<slug>[^|]*)\|(?P<status>[^|]*)\|(?P<desc>.*)\|\s*"
+    r"\[(?P<link_text>[^\]]*)\]\((?P<target>[^)]+)\)\s*\|\s*$"
+)
+
+
+def _parse_row(line: str) -> Optional[re.Match]:
+    """Parse a markdown table data row, returning the match object or None.
+
+    Anchored on the link cell at the end of the line rather than a naive
+    ``str.split("|")`` on the whole row, so an escaped ``\\|`` inside the
+    description cell doesn't shift the slug/status columns.
+    """
+    stripped = line.strip()
+    if not stripped.startswith("|"):
+        return None
+    return _ROW_PATTERN.match(stripped)
+
+
+def _row_link_target(line: str) -> Optional[str]:
+    """Return the file the row's Link cell points to (e.g. 'exp-003.md'), or None.
+
+    Identity for a given slug is determined by the *link target*, not the
+    Experiment/slug cell text: the repo's `_example.md` placeholder row uses
+    a real experiment slug in its slug column (e.g. ``exp-001-baseline-lr``)
+    purely for illustration, while its link still points at `_example.md`.
+    Treating that placeholder as "already registered" for the real slug
+    would make `create_stub` silently skip adding a genuine index row.
+    """
+    match = _parse_row(line)
+    if match is None:
+        return None
+    return match.group("target").strip()
+
+
+def _escape_cell(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
 def _add_index_row(repo_root: Path, slug: str, status: str, description: str) -> None:
     index_path = Path(repo_root) / INDEX_PATH
     text = index_path.read_text()
-    if f"| {slug} " in text:
-        return
-    short_description = description.strip().splitlines()[0][:80]
-    row = f"| {slug} | {status} | {short_description} | [{JOURNAL_DIR.split('/')[-1]}/{slug}.md]({slug}.md) |\n"
+    target = f"{slug}.md"
+    for line in text.splitlines():
+        if _row_link_target(line) == target:
+            return
+    short_description = _escape_cell(description.strip().splitlines()[0][:80])
+    row = f"| {slug} | {status} | {short_description} | [{JOURNAL_DIR.split('/')[-1]}/{slug}.md]({target}) |\n"
     index_path.write_text(text.rstrip("\n") + "\n" + row)
 
 
 def _update_index_status(repo_root: Path, slug: str, status: str) -> None:
     index_path = Path(repo_root) / INDEX_PATH
+    target = f"{slug}.md"
     lines = index_path.read_text().splitlines(keepends=True)
     for i, line in enumerate(lines):
-        if line.startswith(f"| {slug} "):
-            cells = line.strip().split("|")
-            cells[2] = f" {status} "
-            lines[i] = "|".join(cells) + "\n"
+        if _row_link_target(line) != target:
+            continue
+        match = _parse_row(line)
+        rebuilt = (
+            f"|{match.group('slug')}| {status} |{match.group('desc')}"
+            f"|[{match.group('link_text')}]({match.group('target')})|\n"
+        )
+        lines[i] = rebuilt
     index_path.write_text("".join(lines))
 
 
@@ -73,13 +120,19 @@ def rebuild_index(repo_root: Path) -> None:
         if yaml_file.stem.startswith("_"):
             continue
         entry = registry.load(repo_root, yaml_file.stem)
+        description = _escape_cell(entry["hypothesis"][:80])
         rows.append(
-            f"| {entry['slug']} | {entry['status']} | {entry['hypothesis'][:80]} | "
+            f"| {entry['slug']} | {entry['status']} | {description} | "
             f"[{entry['slug']}.md]({entry['slug']}.md) |\n"
         )
     index_path = Path(repo_root) / INDEX_PATH
     existing = index_path.read_text()
-    header_end = existing.find(INDEX_HEADER) + len(INDEX_HEADER)
+    header_start = existing.find(INDEX_HEADER)
+    if header_start == -1:
+        raise RuntimeError(
+            "journal README.md header not found or drifted from expected format"
+        )
+    header_end = header_start + len(INDEX_HEADER)
     preamble = existing[:header_end]
     example_rows = [
         line for line in existing[header_end:].splitlines(keepends=True) if "_example.md" in line
