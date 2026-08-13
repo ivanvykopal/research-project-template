@@ -37,8 +37,9 @@ haven't been posted yet.
 ## Requirements
 
 - `WANDB_API_KEY` and `WANDB_ENTITY` set in the environment (see `.env.example`).
-- `gh` CLI authenticated, and the registry entry's `pr` field already set (run `create-experiment-pr`
-  first if it isn't).
+- `gh` CLI authenticated, OR — if `gh` isn't installed — `GITHUB_REPOSITORY` and `GITHUB_TOKEN` set
+  (falls back to PyGithub automatically); and the registry entry's `pr` field already set (run
+  `create-experiment-pr` first if it isn't).
 - The branch-based fallback lookup (used when a registry entry has no `wandb.run_id` yet) only works
   if your training script logs the git branch name into wandb config under the key `branch` (e.g.
   `wandb.config.update({'branch': ...})`). If you always set `run_id` in the registry manually or via

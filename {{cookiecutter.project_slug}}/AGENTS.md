@@ -46,4 +46,6 @@ exactly as described.
 - Journal: one file per variant at `docs/journal/<slug>.md`, indexed in `docs/journal/README.md`.
 - Experiment tracker: Weights & Biases. Auth via `WANDB_API_KEY` (see `.env.example`).
 - GitHub operations use the `gh` CLI; ensure it is authenticated (`gh auth status`) before running
-  any skill that opens PRs or comments on issues/PRs.
+  any skill that opens PRs or comments on issues/PRs. If `gh` isn't installed on this machine, the
+  skills fall back to [PyGithub](https://pygithub.readthedocs.io/) automatically — set
+  `GITHUB_REPOSITORY` and `GITHUB_TOKEN` (see `.env.example`) for that fallback to work.

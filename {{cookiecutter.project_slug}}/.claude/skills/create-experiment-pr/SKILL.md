@@ -34,6 +34,7 @@ Runs `create_experiment_pr.py`, which:
 
 ## Requirements
 
-- `gh` CLI authenticated.
+- `gh` CLI authenticated, OR — if `gh` isn't installed — `GITHUB_REPOSITORY` and `GITHUB_TOKEN` set
+  (see `.env.example`); the script falls back to PyGithub automatically when `gh` is missing.
 - The branch must already be pushed to the remote (`git push -u origin <branch>`) before running this,
-  since `gh pr create` needs the remote branch to exist.
+  since PR creation needs the remote branch to exist.

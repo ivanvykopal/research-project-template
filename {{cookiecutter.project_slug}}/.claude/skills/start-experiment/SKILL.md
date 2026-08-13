@@ -13,7 +13,7 @@ start working on.
 ## What it does
 
 Runs `start_experiment.py`, which:
-1. Reads the issue via `gh` (title, body).
+1. Reads the issue via `gh` (or PyGithub, if `gh` isn't installed — see Requirements) (title, body).
 2. Creates branch `exp/<issue>-<slug>`.
 3. Writes `experiments/exp-<issue>-<slug>.yaml` with `status: planned`.
 4. Creates `docs/journal/exp-<issue>-<slug>.md` and adds it to `docs/journal/README.md`.
@@ -34,6 +34,7 @@ Runs `start_experiment.py`, which:
 
 ## Requirements
 
-- `gh` CLI authenticated (`gh auth status`).
+- `gh` CLI authenticated (`gh auth status`), OR — if `gh` isn't installed — `GITHUB_REPOSITORY` and
+  `GITHUB_TOKEN` set (see `.env.example`); falls back to PyGithub automatically when `gh` is missing.
 - Run from the repository root, on a clean working tree (the script creates and checks out a new
   branch).
