@@ -1,4 +1,4 @@
-slug: exp-001-baseline-lr
+slug: exp-12-baseline-lr
 issue: 12
 branch: exp/12-baseline-lr
 pr: null
@@ -8,6 +8,6 @@ wandb:
   project: {{ cookiecutter.wandb_project }}
   run_id: null
   run_url: null
-journal_entry: docs/journal/exp-001-baseline-lr.md
+journal_entry: docs/journal/exp-12-baseline-lr.md
 created: "2026-01-01"
 updated: "2026-01-01"

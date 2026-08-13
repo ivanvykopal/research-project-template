@@ -32,7 +32,36 @@ def test_resolve_run_by_latest_matching_branch(baked_project, mocker):
     )
 
 
-def test_summarize_extracts_expected_fields():
+def test_main_raises_clear_error_when_wandb_entity_not_set(baked_project, mocker, monkeypatch):
+    import pytest
+
+    from _common import registry
+
+    registry.save(
+        baked_project,
+        "exp-12-baseline-lr",
+        {
+            "slug": "exp-12-baseline-lr",
+            "issue": 12,
+            "branch": "exp/12-baseline-lr",
+            "pr": None,
+            "status": "running",
+            "hypothesis": "h",
+            "wandb": {"project": "p", "run_id": "abc123", "run_url": None},
+            "journal_entry": "docs/journal/exp-12-baseline-lr.md",
+            "created": "2026-01-01",
+            "updated": "2026-01-01",
+        },
+    )
+    monkeypatch.delenv("WANDB_ENTITY", raising=False)
+
+    import fetch_wandb_run
+
+    with pytest.raises(RuntimeError, match="WANDB_ENTITY"):
+        fetch_wandb_run.main(baked_project, "exp-12-baseline-lr")
+
+
+def test_summarize_extracts_expected_fields(baked_project):
     from fetch_wandb_run import summarize
 
     result = summarize(_FakeRun())

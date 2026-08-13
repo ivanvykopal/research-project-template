@@ -29,6 +29,15 @@ def test_run_gh_raises_on_failure(baked_project, mocker):
         github.run_gh(["issue", "view", "999"])
 
 
+def test_run_gh_raises_clear_error_when_gh_not_on_path(baked_project, mocker):
+    from _common import github
+
+    mocker.patch("subprocess.run", side_effect=FileNotFoundError())
+
+    with pytest.raises(github.GhError, match="gh CLI not found on PATH"):
+        github.run_gh(["issue", "view", "12"])
+
+
 def test_get_issue_parses_json(baked_project, mocker):
     from _common import github
 

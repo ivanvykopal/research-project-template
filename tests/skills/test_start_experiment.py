@@ -37,6 +37,31 @@ def test_start_experiment_creates_branch_registry_and_journal(baked_project, moc
     assert any(call.kwargs.get("cwd") == baked_project for call in git_calls)
 
 
+def test_start_experiment_reads_wandb_project_from_env(baked_project, mocker, monkeypatch):
+    from start_experiment import main
+
+    monkeypatch.setenv("WANDB_PROJECT", "my-real-project")
+
+    mocker.patch(
+        "_common.github.get_issue",
+        return_value={"number": 12, "title": "Baseline LR", "body": "Try a lower LR", "url": "u"},
+    )
+    mocker.patch("_common.github.comment_on_issue")
+    mock_run = mocker.patch("subprocess.run")
+    mock_run.return_value.returncode = 0
+    mock_run.return_value.stdout = ""
+    mock_run.return_value.stderr = ""
+
+    entry = main(baked_project, issue_number=12, slug="baseline-lr")
+
+    assert entry["wandb"]["project"] == "my-real-project"
+
+    from _common import registry
+
+    on_disk = registry.load(baked_project, "exp-12-baseline-lr")
+    assert on_disk["wandb"]["project"] == "my-real-project"
+
+
 def test_start_experiment_raises_and_writes_nothing_when_checkout_fails(baked_project, mocker):
     from start_experiment import main
 

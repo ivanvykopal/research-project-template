@@ -9,7 +9,13 @@ class GhError(RuntimeError):
 
 
 def run_gh(args: list) -> str:
-    result = subprocess.run(["gh"] + args, capture_output=True, text=True)
+    try:
+        result = subprocess.run(["gh"] + args, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise GhError(
+            "gh CLI not found on PATH — install it from https://cli.github.com/ "
+            "and run `gh auth login`"
+        )
     if result.returncode != 0:
         raise GhError(result.stderr.strip() or f"gh {' '.join(args)} failed")
     return result.stdout

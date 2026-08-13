@@ -1,3 +1,61 @@
+from pathlib import Path
+
+
+def test_create_experiment_pr_cli_default_base_reads_env_var(baked_project, mocker, monkeypatch):
+    """DEFAULT_BRANCH env var should flow through to the CLI's --base default
+    when the script is invoked without --base."""
+    import runpy
+    import sys
+
+    sys.modules.pop("create_experiment_pr", None)
+    monkeypatch.setenv("DEFAULT_BRANCH", "develop")
+
+    from _common import registry
+
+    registry.save(
+        baked_project,
+        "exp-12-baseline-lr",
+        {
+            "slug": "exp-12-baseline-lr",
+            "issue": 12,
+            "branch": "exp/12-baseline-lr",
+            "pr": None,
+            "status": "planned",
+            "hypothesis": "A lower LR improves validation accuracy.",
+            "wandb": {"project": "p", "run_id": None, "run_url": None},
+            "journal_entry": "docs/journal/exp-12-baseline-lr.md",
+            "created": "2026-01-01",
+            "updated": "2026-01-01",
+        },
+    )
+
+    mock_create_pr = mocker.patch(
+        "_common.github.create_pr",
+        return_value={"number": 34, "url": "https://github.com/org/repo/pull/34"},
+    )
+
+    skill_dir = [p for p in sys.path if p.endswith("create-experiment-pr")][0]
+    script_path = str(Path(skill_dir) / "create_experiment_pr.py")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "create_experiment_pr.py",
+            "--slug",
+            "exp-12-baseline-lr",
+            "--what-changed",
+            "x",
+            "--how-to-run",
+            "y",
+            "--repo-root",
+            str(baked_project),
+        ],
+    )
+    runpy.run_path(script_path, run_name="__main__")
+
+    assert mock_create_pr.call_args.kwargs["base"] == "develop"
+
+
 def test_create_experiment_pr_fills_template_and_updates_registry(baked_project, mocker):
     from _common import registry
     from create_experiment_pr import main

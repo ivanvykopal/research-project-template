@@ -7,6 +7,7 @@ Usage:
 
 import argparse
 import datetime
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -36,7 +37,7 @@ def main(repo_root: Path, issue_number: int, slug: str) -> dict:
         "pr": None,
         "status": "planned",
         "hypothesis": issue["body"].strip().splitlines()[0] if issue["body"] else issue["title"],
-        "wandb": {"project": None, "run_id": None, "run_url": None},
+        "wandb": {"project": os.environ.get("WANDB_PROJECT"), "run_id": None, "run_url": None},
         "journal_entry": f"docs/journal/{full_slug}.md",
         "created": today,
         "updated": today,

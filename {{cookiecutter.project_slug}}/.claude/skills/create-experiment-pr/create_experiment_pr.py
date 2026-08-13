@@ -8,6 +8,7 @@ Usage:
 
 import argparse
 import datetime
+import os
 import sys
 from pathlib import Path
 
@@ -49,7 +50,7 @@ if __name__ == "__main__":
     parser.add_argument("--slug", required=True)
     parser.add_argument("--what-changed", required=True)
     parser.add_argument("--how-to-run", required=True)
-    parser.add_argument("--base", default="main")
+    parser.add_argument("--base", default=os.environ.get("DEFAULT_BRANCH", "main"))
     parser.add_argument("--repo-root", default=".")
     args = parser.parse_args()
     result = main(Path(args.repo_root), args.slug, args.what_changed, args.how_to_run, args.base)

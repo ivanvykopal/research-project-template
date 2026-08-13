@@ -1,6 +1,6 @@
-# exp-001-baseline-lr
+# exp-12-baseline-lr
 
-**Status:** planned
+**Status:** planned  
 **Issue:** #12 · **PR:** _none yet_ · **wandb:** _no run yet_
 
 ## Context

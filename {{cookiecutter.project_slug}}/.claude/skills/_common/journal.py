@@ -20,7 +20,7 @@ def create_stub(repo_root: Path, slug: str, hypothesis: str, issue: int) -> Path
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f"# {slug}\n\n"
-        f"**Status:** planned\n"
+        f"**Status:** planned  \n"
         f"**Issue:** #{issue} · **PR:** _none yet_ · **wandb:** _no run yet_\n\n"
         f"## Context\n\n{hypothesis}\n\n"
         f"## What we tried\n\n_Pending._\n\n"
@@ -41,7 +41,7 @@ def append_note(repo_root: Path, slug: str, note: str, dated: str) -> None:
 def set_status_line(repo_root: Path, slug: str, status: str) -> None:
     path = stub_path(repo_root, slug)
     content = path.read_text()
-    content = re.sub(r"\*\*Status:\*\* \S+", f"**Status:** {status}", content, count=1)
+    content = re.sub(r"\*\*Status:\*\* \S+( *)", lambda m: f"**Status:** {status}{m.group(1)}", content, count=1)
     path.write_text(content)
     _update_index_status(repo_root, slug, status)
 
@@ -70,7 +70,7 @@ def _row_link_target(line: str) -> Optional[str]:
 
     Identity for a given slug is determined by the *link target*, not the
     Experiment/slug cell text: the repo's `_example.md` placeholder row uses
-    a real experiment slug in its slug column (e.g. ``exp-001-baseline-lr``)
+    a real experiment slug in its slug column (e.g. ``exp-12-baseline-lr``)
     purely for illustration, while its link still points at `_example.md`.
     Treating that placeholder as "already registered" for the real slug
     would make `create_stub` silently skip adding a genuine index row.
@@ -85,6 +85,20 @@ def _escape_cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
+def _build_row(slug: str, status: str, description: str) -> str:
+    """Build a single journal index table row.
+
+    Single source of truth for row formatting, used by both ``_add_index_row``
+    and ``rebuild_index`` so they can never diverge. The description is
+    reduced to its first line before truncation/escaping so an embedded
+    newline (e.g. from a YAML block scalar hypothesis) can't corrupt the
+    markdown table by injecting a raw line break into a table row.
+    """
+    target = f"{slug}.md"
+    short_description = _escape_cell(description.strip().splitlines()[0][:80])
+    return f"| {slug} | {status} | {short_description} | [{target}]({target}) |\n"
+
+
 def _add_index_row(repo_root: Path, slug: str, status: str, description: str) -> None:
     index_path = Path(repo_root) / INDEX_PATH
     text = index_path.read_text()
@@ -92,8 +106,7 @@ def _add_index_row(repo_root: Path, slug: str, status: str, description: str) ->
     for line in text.splitlines():
         if _row_link_target(line) == target:
             return
-    short_description = _escape_cell(description.strip().splitlines()[0][:80])
-    row = f"| {slug} | {status} | {short_description} | [{JOURNAL_DIR.split('/')[-1]}/{slug}.md]({target}) |\n"
+    row = _build_row(slug, status, description)
     index_path.write_text(text.rstrip("\n") + "\n" + row)
 
 
@@ -120,11 +133,7 @@ def rebuild_index(repo_root: Path) -> None:
         if yaml_file.stem.startswith("_"):
             continue
         entry = registry.load(repo_root, yaml_file.stem)
-        description = _escape_cell(entry["hypothesis"][:80])
-        rows.append(
-            f"| {entry['slug']} | {entry['status']} | {description} | "
-            f"[{entry['slug']}.md]({entry['slug']}.md) |\n"
-        )
+        rows.append(_build_row(entry["slug"], entry["status"], entry["hypothesis"]))
     index_path = Path(repo_root) / INDEX_PATH
     existing = index_path.read_text()
     header_start = existing.find(INDEX_HEADER)

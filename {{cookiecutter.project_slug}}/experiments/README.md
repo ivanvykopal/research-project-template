@@ -7,7 +7,7 @@ the schema — keep it in the repo as a reference; don't delete it.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `slug` | string | Unique id, matches the filename (without `.yaml`) and the branch suffix. |
+| `slug` | string | Unique id of the form `exp-<issue>-<suffix>`, matches the filename (without `.yaml`). The branch is `exp/<issue>-<suffix>` — same issue number and suffix, but without the repeated `exp-` prefix (the branch namespace already supplies that via `exp/`). |
 | `issue` | int | GitHub issue number this variant belongs to. |
 | `branch` | string | `exp/<issue>-<slug>`. |
 | `pr` | int or null | PR number once opened. |

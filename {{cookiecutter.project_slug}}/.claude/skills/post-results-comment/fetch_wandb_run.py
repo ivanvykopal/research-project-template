@@ -48,6 +48,10 @@ def summarize(run) -> dict:
 def main(repo_root: Path, slug: str) -> dict:
     entry = registry.load(repo_root, slug)
     entity = os.environ.get("WANDB_ENTITY")
+    if entity is None:
+        raise RuntimeError(
+            "WANDB_ENTITY environment variable is not set — see .env.example"
+        )
     run = resolve_run(entry, entity=entity)
     return summarize(run)
 
