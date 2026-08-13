@@ -13,8 +13,9 @@ merged outside the normal skill flow, or a run finished but nothing was posted).
 ## What it does
 
 Runs `sync_experiment_status.py`, which for every `experiments/<slug>.yaml` (skipping `_example.yaml`):
-1. Checks the linked PR's state via `gh` — if merged but the registry still says `running`/`planned`,
-   fixes the registry status and journal status line to `completed`.
+1. Checks the linked PR's state via `gh` — if the PR is merged but the registry's status isn't
+   already `completed` (regardless of what it currently says, e.g. `running`, `planned`, or even
+   `failed`/`abandoned`), sets the registry status and journal status line to `completed`.
 2. Rebuilds `docs/journal/README.md` from the current registry contents.
 3. Prints a report per experiment: what drift was found, and what was fixed automatically.
 
