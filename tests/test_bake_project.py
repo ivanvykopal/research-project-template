@@ -38,3 +38,25 @@ def test_bakes_agents_and_env_files(tmp_path, bake_context):
         "sync-experiment-status",
     ]:
         assert skill_name in agents_md
+
+
+def test_bakes_templates_and_registry_docs(tmp_path, bake_context):
+    output_dir = cookiecutter(
+        str(TEMPLATE_ROOT),
+        no_input=True,
+        extra_context=bake_context,
+        output_dir=str(tmp_path),
+    )
+    project_dir = Path(output_dir)
+    for rel_path in [
+        ".github/ISSUE_TEMPLATE/experiment-proposal.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        "experiments/README.md",
+        "experiments/_example.yaml",
+        "docs/journal/README.md",
+        "docs/journal/_example.md",
+    ]:
+        assert (project_dir / rel_path).exists(), f"missing {rel_path}"
+    pr_template = (project_dir / ".github/PULL_REQUEST_TEMPLATE.md").read_text()
+    for heading in ["## Hypothesis", "## What Changed", "## How to Run", "## Results", "## Journal Entry"]:
+        assert heading in pr_template
