@@ -60,3 +60,38 @@ def test_bakes_templates_and_registry_docs(tmp_path, bake_context):
     pr_template = (project_dir / ".github/PULL_REQUEST_TEMPLATE.md").read_text()
     for heading in ["## Hypothesis", "## What Changed", "## How to Run", "## Results", "## Journal Entry"]:
         assert heading in pr_template
+
+
+def test_full_bake_has_all_skills_importable(tmp_path, bake_context):
+    import sys
+
+    output_dir = cookiecutter(
+        str(TEMPLATE_ROOT),
+        no_input=True,
+        extra_context=bake_context,
+        output_dir=str(tmp_path),
+    )
+    project_dir = Path(output_dir)
+    skills_dir = project_dir / ".claude" / "skills"
+    expected_skills = {
+        "start-experiment": "start_experiment",
+        "create-experiment-pr": "create_experiment_pr",
+        "post-results-comment": "post_results_comment",
+        "update-journal": "update_journal_entry",
+        "sync-experiment-status": "sync_experiment_status",
+    }
+    sys.path.insert(0, str(skills_dir))
+    try:
+        for skill_dir_name, module_name in expected_skills.items():
+            skill_dir = skills_dir / skill_dir_name
+            assert (skill_dir / "SKILL.md").exists()
+            sys.path.insert(0, str(skill_dir))
+            try:
+                __import__(module_name)
+            finally:
+                sys.path.remove(str(skill_dir))
+    finally:
+        sys.path.remove(str(skills_dir))
+        for name in list(sys.modules):
+            if name in expected_skills.values() or name == "_common" or name.startswith("_common."):
+                del sys.modules[name]
