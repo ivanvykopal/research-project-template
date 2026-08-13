@@ -1,0 +1,49 @@
+def test_create_experiment_pr_fills_template_and_updates_registry(baked_project, mocker):
+    from _common import registry
+    from create_experiment_pr import main
+
+    registry.save(
+        baked_project,
+        "exp-12-baseline-lr",
+        {
+            "slug": "exp-12-baseline-lr",
+            "issue": 12,
+            "branch": "exp/12-baseline-lr",
+            "pr": None,
+            "status": "planned",
+            "hypothesis": "A lower LR improves validation accuracy.",
+            "wandb": {"project": "p", "run_id": None, "run_url": None},
+            "journal_entry": "docs/journal/exp-12-baseline-lr.md",
+            "created": "2026-01-01",
+            "updated": "2026-01-01",
+        },
+    )
+
+    mocker.patch(
+        "_common.github.create_pr",
+        return_value={"number": 34, "url": "https://github.com/org/repo/pull/34"},
+    )
+
+    pr = main(
+        baked_project,
+        slug="exp-12-baseline-lr",
+        what_changed="Lowered the learning rate from 1e-3 to 1e-4.",
+        how_to_run="python train.py --lr 1e-4",
+    )
+
+    assert pr["number"] == 34
+
+    from _common.github import create_pr as _  # noqa: F401
+    import create_experiment_pr
+
+    call_kwargs = create_experiment_pr.github.create_pr.call_args
+    body = call_kwargs.kwargs.get("body") or call_kwargs.args[1]
+    assert "A lower LR improves validation accuracy." in body
+    assert "Lowered the learning rate" in body
+    assert "python train.py --lr 1e-4" in body
+    assert "Pending" in body  # Results still pending
+    assert "docs/journal/exp-12-baseline-lr.md" in body
+    assert "Relates to #12" in body
+
+    updated = registry.load(baked_project, "exp-12-baseline-lr")
+    assert updated["pr"] == 34
