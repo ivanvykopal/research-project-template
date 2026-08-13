@@ -1,0 +1,9 @@
+{
+  "project_name": "My Research Project",
+  "project_slug": "{{ cookiecutter.project_name.lower().replace(' ', '-').replace('_', '-') }}",
+  "description": "A short description of the research project.",
+  "author_name": "Your Name",
+  "wandb_entity": "your-wandb-entity",
+  "wandb_project": "{{ cookiecutter.project_slug }}",
+  "default_branch": "main"
+}
