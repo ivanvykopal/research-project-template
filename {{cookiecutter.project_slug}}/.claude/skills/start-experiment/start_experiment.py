@@ -22,7 +22,11 @@ def main(repo_root: Path, issue_number: int, slug: str) -> dict:
     full_slug = f"exp-{issue_number}-{slug}"
     branch = f"exp/{issue_number}-{slug}"
 
-    subprocess.run(["git", "checkout", "-b", branch], cwd=repo_root, capture_output=True, text=True)
+    result = subprocess.run(
+        ["git", "checkout", "-b", branch], cwd=repo_root, capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"git checkout -b {branch} failed: {result.stderr.strip()}")
 
     today = datetime.date.today().isoformat()
     entry = {
