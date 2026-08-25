@@ -1,0 +1,28 @@
+# Base config. Composes model/data/train groups; override per experiment.
+#
+#   Run a variant:  python -m {{ cookiecutter.package_name }}.train +experiment=<name>
+#   Smoke test:     just reproduce   (uses experiment/smoke)
+
+defaults:
+  - model: base
+  - data: base
+  - train: base
+  - _self_
+
+run:
+  name: baseline
+  seed: 42
+  output_dir: runs/${run.name}
+
+wandb:
+  enabled: false
+  project: "{{ cookiecutter.project_slug }}"
+  entity: "{{ cookiecutter.wandb_entity }}"
+
+hydra:
+  run:
+    dir: ${run.output_dir}
+  sweep:
+    dir: ${run.output_dir}
+  job:
+    chdir: false

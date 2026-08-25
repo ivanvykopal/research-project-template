@@ -1,0 +1,30 @@
+# @package _global_
+# RL smoke experiment: contextual bandit + REINFORCE policy gradient.
+# Proves the env -> policy -> rollout -> checkpoint -> eval pipeline composes.
+# The bandit has a known-best action (0); reward should increase over episodes.
+
+run:
+  name: rl-smoke
+  seed: 0
+  output_dir: runs/rl-smoke
+
+wandb:
+  enabled: false
+
+model:
+  source: scratch
+  name: smoke
+  input_dim: 8
+  output_dim: 4
+
+env:
+  name: bandit
+  dim: 8
+  n_actions: 4
+
+train:
+  paradigm: rl
+  name: rl-smoke
+  lr: 1.0e-2
+  episodes: 200
+  eval_episodes: 20

@@ -1,0 +1,3 @@
+name: smoke
+dim: 8
+batch_size: 16
