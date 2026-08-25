@@ -4,6 +4,9 @@ branch: exp/12-baseline-lr
 pr: null
 status: planned
 hypothesis: "A lower learning rate improves validation accuracy over the current baseline."
+config:
+  experiment: baseline-lr  # Hydra experiment config name (configs/experiment/<name>.yaml)
+  overrides: null         # additional Hydra CLI overrides, e.g. "train.lr=1e-4"
 wandb:
   project: {{ cookiecutter.wandb_project }}
   run_id: null
