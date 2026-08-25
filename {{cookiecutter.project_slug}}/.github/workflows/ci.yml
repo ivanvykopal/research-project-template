@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: {% raw %}${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}{% endraw %}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  smoke-supervised:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: {% raw %}${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}{% endraw %}
+      - run: pip install -e ".[dev]"
+      - name: Supervised smoke train + eval (no W&B)
+        env:
+          WANDB_MODE: disabled
+        run: |
+          python -m {{ cookiecutter.package_name }}.train +experiment=smoke
+          python -m {{ cookiecutter.package_name }}.eval +experiment=smoke
+      - name: Verify metrics.json
+        run: test -f runs/smoke/metrics.json
+
+  smoke-rl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: {% raw %}${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}{% endraw %}
+      - run: pip install -e ".[dev]"
+      - name: RL smoke train + eval (no W&B)
+        env:
+          WANDB_MODE: disabled
+        run: |
+          python -m {{ cookiecutter.package_name }}.train +experiment=rl-smoke
+          python -m {{ cookiecutter.package_name }}.eval +experiment=rl-smoke
+      - name: Verify metrics.json
+        run: test -f runs/rl-smoke/metrics.json

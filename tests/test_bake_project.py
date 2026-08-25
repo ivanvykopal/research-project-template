@@ -31,6 +31,7 @@ def test_bakes_agents_and_env_files(tmp_path, bake_context):
         assert (project_dir / rel_path).exists(), f"missing {rel_path}"
     agents_md = (project_dir / "AGENTS.md").read_text()
     for skill_name in [
+        "propose-experiment",
         "start-experiment",
         "create-experiment-pr",
         "post-results-comment",
@@ -61,6 +62,47 @@ def test_bakes_templates_and_registry_docs(tmp_path, bake_context):
     for heading in ["## Hypothesis", "## What Changed", "## How to Run", "## Results", "## Journal Entry"]:
         assert heading in pr_template
 
+def test_bakes_experiment_infrastructure(tmp_path, bake_context):
+    output_dir = cookiecutter(
+        str(TEMPLATE_ROOT),
+        no_input=True,
+        extra_context=bake_context,
+        output_dir=str(tmp_path),
+    )
+    project_dir = Path(output_dir)
+    for rel_path in [
+        "pyproject.toml",
+        "justfile",
+        ".pre-commit-config.yaml",
+        "environment.yml",
+        "Dockerfile",
+        "configs/config.yaml",
+        "configs/model/base.yaml",
+        "configs/model/smoke.yaml",
+        "configs/data/base.yaml",
+        "configs/data/smoke.yaml",
+        "configs/train/base.yaml",
+        "configs/train/smoke.yaml",
+        "configs/experiment/smoke.yaml",
+        "configs/experiment/rl-smoke.yaml",
+        "configs/experiment/eval-only.yaml",
+        "src/test_project/__init__.py",
+        "src/test_project/data.py",
+        "src/test_project/model.py",
+        "src/test_project/train.py",
+        "src/test_project/eval.py",
+        "src/test_project/loggers.py",
+        "src/test_project/trainers.py",
+        "src/test_project/env.py",
+        "tests/conftest.py",
+        "tests/test_data.py",
+        "tests/test_train.py",
+        "tests/test_env.py",
+        "tests/test_trainers.py",
+        ".github/workflows/ci.yml",
+    ]:
+        assert (project_dir / rel_path).exists(), f"missing {rel_path}"
+
 
 def test_full_bake_has_all_skills_importable(tmp_path, bake_context):
     import sys
@@ -74,6 +116,7 @@ def test_full_bake_has_all_skills_importable(tmp_path, bake_context):
     project_dir = Path(output_dir)
     skills_dir = project_dir / ".claude" / "skills"
     expected_skills = {
+        "propose-experiment": "propose_experiment",
         "start-experiment": "start_experiment",
         "create-experiment-pr": "create_experiment_pr",
         "post-results-comment": "post_results_comment",

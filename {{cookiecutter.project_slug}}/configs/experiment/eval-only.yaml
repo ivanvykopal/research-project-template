@@ -1,0 +1,28 @@
+# @package _global_
+# Eval-only experiment: load a pre-trained model from HuggingFace Hub and evaluate
+# on a dataset — no training step, no checkpoint required.
+#
+# Requires the HF extra:  pip install -e ".[hf]"
+# Run:  python -m {{ cookiecutter.package_name }}.eval +experiment=eval-only
+
+run:
+  name: eval-only
+  seed: 42
+  output_dir: runs/eval-only
+
+wandb:
+  enabled: false
+
+model:
+  source: hf
+  name: bert-base-uncased  # HuggingFace model ID
+  task: classification       # classification | causal-lm | base
+  num_labels: 2
+
+train:
+  paradigm: eval-only
+
+data:
+  name: smoke  # replace with your real dataset
+  dim: 768     # BERT hidden size
+  batch_size: 16

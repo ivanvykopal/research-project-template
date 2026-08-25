@@ -1,0 +1,2 @@
+name: base
+# Placeholder — register your dataset in src/{{ cookiecutter.package_name }}/data.py:build_datamodule

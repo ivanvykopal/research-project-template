@@ -1,0 +1,16 @@
+name: {{ cookiecutter.project_slug }}
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pytorch>=2.1
+  - pytorch-cuda=12.1  # adjust to your cluster's CUDA version
+  - pip
+  - pip:
+      - hydra-core>=1.3,<2
+      - omegaconf>=2.3,<3
+      - pyyaml>=6.0,<7
+      - wandb>=0.16,<1  # optional — only needed if wandb.enabled=true
+      - "-e ."

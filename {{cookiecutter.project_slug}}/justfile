@@ -1,0 +1,32 @@
+# Common tasks. Install `just` (https://github.com/casey/just) or run the python -m commands directly.
+
+# Supervised smoke: train + eval on tiny synthetic data (no W&B).
+reproduce:
+    python -m {{ cookiecutter.package_name }}.train +experiment=smoke run.seed=42
+    python -m {{ cookiecutter.package_name }}.eval +experiment=smoke run.seed=42
+
+# RL smoke: REINFORCE on a contextual bandit (no W&B).
+reproduce-rl:
+    python -m {{ cookiecutter.package_name }}.train +experiment=rl-smoke
+    python -m {{ cookiecutter.package_name }}.eval +experiment=rl-smoke
+
+# Eval-only: load a pre-trained model from HuggingFace Hub (requires `pip install -e ".[hf]"`).
+eval-only:
+    python -m {{ cookiecutter.package_name }}.eval +experiment=eval-only
+
+# Train with the base config. For an experiment: `python -m {{ cookiecutter.package_name }}.train +experiment=<name>`
+train:
+    python -m {{ cookiecutter.package_name }}.train
+
+# Evaluate with the base config (requires a checkpoint in runs/baseline/).
+eval:
+    python -m {{ cookiecutter.package_name }}.eval
+
+test:
+    pytest
+
+lint:
+    ruff check . && ruff format --check .
+
+format:
+    ruff check --fix . && ruff format .

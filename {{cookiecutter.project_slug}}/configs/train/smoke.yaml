@@ -1,0 +1,4 @@
+name: smoke
+epochs: 1
+lr: 1.0e-2
+max_steps: 50

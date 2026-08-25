@@ -1,0 +1,8 @@
+name: base
+paradigm: supervised  # supervised | rl | eval-only
+epochs: 1
+lr: 1.0e-3
+max_steps: null   # null = run full epochs; set an int to cap total optimizer steps
+# RL-only:
+episodes: 200      # number of environment rollouts (rl paradigm)
+eval_episodes: 20  # number of episodes for RL evaluation
